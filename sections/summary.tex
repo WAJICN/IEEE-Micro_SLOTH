@@ -1,96 +1,169 @@
 % ============================================================================
-% Pages 1--2: Summary of the Original Conference Paper
-% Aim to fill Pages 1--2 cleanly without spilling onto Page 3.
+% Pages 1--2: Summary of the Original MICRO 2026 Conference Paper
 % ============================================================================
 
-\section{Introduction and Motivation}
+\section{Motivation and Core Challenges}
 \label{sec:intro}
 
-\todo{Introduce the problem context: large-scale AI training and inference rely
-increasingly on spatial DNN accelerators, where \emph{fail-slow} failures
-(hardware components operating correctly but at degraded performance) cause
-severe straggler effects and cluster-wide efficiency loss.}
+A \emph{fail-slow failure} occurs when a hardware component remains
+functionally correct yet operates at drastically reduced speed~\ccite{1}.
+Unlike fail-stop crashes~\ccite{2}, \ccite{3}, fail-slow faults silently erode
+throughput: in large GPU clusters, over 40\% of training jobs suffer
+stragglers, wasting $>$10\% of GPU-hours and delaying completion by 35\% on
+average~\ccite{4}, \ccite{5}, while a small fraction of degraded nodes cuts
+large-job completion rates by 30\%~\ccite{6}. Inside spatial DNN accelerators
+packing hundreds to thousands of NoC-connected cores~\ccite{13}--\ccite{16},
+\ccite{20}--\ccite{24}, localized aging (NBTI increasing path delays by
+10\%--40\%~\ccite{40}), thermal hotspots (24\%--52\% throttling~\ccite{43}),
+and NoC voltage droops make component slowdowns statistically inevitable.
 
-\todo{Explain why existing distributed-system fail-slow detectors (e.g.,
-\ccite{1}, \ccite{2}) cannot be directly applied inside spatial DNN
-accelerators: strict on-chip SRAM/memory budgets (kilobytes rather than
-gigabytes), fine-grained operator execution, and tightly coupled on-chip
-interconnect topologies that rapidly propagate slowdowns across neighboring
-processing elements.}
+Prior fail-slow detectors from cloud systems~\ccite{7}--\ccite{12} operate only
+at node or server granularity; discarding an entire many-core chip upon any
+slowdown is economically unviable. Worse, tightly coupled spatial dataflow
+creates an \emph{observability gap}: pipeline queues absorb initial delays,
+hiding transient root causes from external monitors until backpressure cascades
+chip-wide. Localizing faults to \emph{individual cores and NoC links} unlocks
+surgical mitigation (operator remapping or adaptive rerouting), but faces two
+fundamental barriers:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Kilobyte SRAM limits:} Cloud detectors (e.g., Sieve~\ccite{7}
+    and Perseus~\ccite{8}) assume MB--GB logs, whereas a minimal 1\,s
+    DarkNet-19 communication trace on a 4$\times$4 chip already takes 2\,MiB,
+    far exceeding typical per-core SRAM ($\le 64$\,KiB).
+  \item \textbf{No physical topology awareness:} Software dependency graphs
+    (Groot~\ccite{10}, Sleuth~\ccite{11}, Microscope~\ccite{63}) and peer
+    scorers (IASO~\ccite{12}, ADR~\ccite{9}) omit the physical NoC. When a slow
+    core or link stalls downstream peers via backpressure, innocent victims
+    appear slow, causing rampant false positives.
+\end{enumerate}
 
-\todo{Summarize the high-level goal and main contributions of SLOTH in 2--3
-focused bullets or a tight summary paragraph.}
-
-% ----------------------------------------------------------------------------
-\section{SLOTH Architecture and Key Techniques}
+% ============================================================================
+\section{The \sloth{} Framework}
 \label{sec:design}
 
-\todo{Give an overview of SLOTH's hardware-aware detection and localization
-pipeline. Consider placing a single high-impact overview figure here (either
-single-column \texttt{figure} or two-column \texttt{figure*} at the top of
-Page 2).}
+We introduce \sloth{} (\emph{Slowdown Localization via On-chip Tracing and
+Hierarchical graph analysis}), a software-defined, zero-hardware-modification
+framework combining compile-time probing, online trace sketching, and
+topology-aware causal ranking (Fig.~\ref{fig:workflow}).
 
-% --- Example Figure (uncomment and replace with your actual PDF/PNG) ---
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\columnwidth]{sloth_overview.pdf}
-%   \caption{Overview of SLOTH's lightweight on-chip fail-slow detection and
-%   localization pipeline.}
-%   \label{fig:overview}
-% \end{figure}
+% Declared on Page 1 so Fig. 1 lands cleanly at Top of Page 2 and Table I at
+% Bottom of Page 2 (via stfloats), keeping the summary strictly within Pages 1--2.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{sloth_workflow.pdf}
+  \caption{End-to-end workflow of \sloth{} (MICRO 2026, Fig.~4):
+  \emph{SL-Compiler} places semantic boundary probes; \emph{SL-Recorder}
+  compresses per-core traces into KB-scale SRAM via Fail-Slow Sketch;
+  \emph{SL-Tracer} fuses dataflow and NoC topology into an MCG and runs
+  \emph{FailRank} to pinpoint culprit cores or links.}
+  \label{fig:workflow}
+\end{figure*}
 
-\subsection{Workload-Aware Instrumentation}
-\label{sec:instrumentation}
+\begin{table*}[b]
+  \centering
+  \caption{Root-Cause Localization Accuracy ($\uparrow$, \%) / False Positive
+  Rate ($\downarrow$, \%) Across Seven Workloads (Table~II of the MICRO 2026
+  Paper).}
+  \label{tab:acc}
+  \footnotesize
+  \setlength{\tabcolsep}{5.0pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \textbf{Detector} & \textbf{DarkNet-19} & \textbf{GoogLeNet} & \textbf{VGG} & \textbf{ResNet-50} & \textbf{Binary Tree} & \textbf{Early-Exit ResNet} & \textbf{Qwen2.5-0.5B} \\
+    \midrule
+    Z-Thres           & 4.87 / 97.51  & 4.87 / 97.51  & 4.88 / 97.50  & 4.87 / 97.51  & 4.95 / 97.46  & 4.88 / 97.50  & 1.13 / 99.43 \\
+    Mscope~\ccite{63} & 50.00 / 41.58 & 50.23 / 42.84 & 48.41 / 43.00 & 49.40 / 41.84 & 58.62 / 26.92 & 49.58 / 41.92 & 34.90 / 63.12 \\
+    IASO~\ccite{12}   & 27.39 / 65.81 & 34.79 / 49.37 & 34.94 / 49.24 & 11.61 / 91.84 & 44.26 / 51.40 & 37.94 / 41.32 & 21.68 / 73.33 \\
+    Perseus~\ccite{8} & 57.44 / 49.04 & 55.46 / 51.34 & \textbf{82.20} / 6.56 & 13.02 / 91.71 & 60.10 / 47.08 & 33.42 / 75.45 & 37.16 / 41.09 \\
+    ADR~\ccite{9}     & 9.81 / 93.88  & 9.54 / 94.06  & 8.99 / 94.43  & 8.91 / 94.48  & 11.24 / 93.01 & 9.84 / 93.86  & 2.60 / 98.44 \\
+    \textbf{\sloth{}} & \textbf{74.59} / \textbf{21.76} & \textbf{75.33} / \textbf{23.42} & 81.82 / \textbf{6.34} & \textbf{74.86} / \textbf{18.90} & \textbf{86.69} / \textbf{5.00} & \textbf{81.24} / \textbf{8.90} & \textbf{69.68} / \textbf{26.24} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
-\todo{Describe how SLOTH leverages static/compile-time knowledge of DNN
-operator schedules to instrument only informative execution boundaries,
-minimizing runtime and area overhead while preserving detection sensitivity.}
+\subsection{SL-Compiler: Workload-Aware Instrumentation}
+\label{sec:compiler}
 
-\subsection{On-the-Fly Trace Compression}
-\label{sec:compression}
+Rather than disruptive OS monitors or reactive triggers that miss gradual
+degradation, \emph{SL-Compiler} analyzes the DNN DAG at compile time. It
+formalizes probing via a five-tuple specifying fragment, operator type,
+location, aggregation level, and storage structure (defaulting to
+surround-stage sketching), inserting lightweight probes strictly at operator
+boundaries (e.g., Conv2D to Pooling) without perturbing inner tensor pipelines.
+Probes record timestamps and core IDs alongside operator semantics (type,
+tensor shapes, FLOPs, transfer volume, src/dst cores) plus branch-ID markers
+for dynamic control flow (e.g., early-exit networks), while excluding
+DRAM-bound off-chip I/O ops during detection. Compile-time insertion requires
+zero hardware modifications and keeps runtime overhead below 10\%.
 
-\todo{Explain how SLOTH compresses execution traces on the fly so monitoring
-metadata fits within kilobytes of on-chip memory without perturbing compute
-or memory bandwidth.}
+\subsection{SL-Recorder: Two-Stage Online Trace Compression}
+\label{sec:recorder}
 
-\subsection{Topology-Aware Root-Cause Ranking}
-\label{sec:ranking}
+\emph{SL-Recorder} introduces \emph{Fail-Slow Sketch} to fit continuous tracing
+inside per-core SRAM. \textbf{Stage-1 (Running Track)} hashes traces across $d$
+tables of $m$ buckets keyed by spatial location and operator footprint (FLOPs,
+data volume); a count-and-decrement rule filters noise, promoting patterns
+reaching threshold $H$ to Stage-2. Via Markov's inequality, for $N$ traces and
+pattern frequency $f_i$, retention probability satisfies
+$P(R_i) \ge 1 - [(N{-}f_i)/(m(f_i{-}H))]^d$. \textbf{Stage-2 (Bounded Pattern
+List)} caps active entries (with arrival-time eviction) and compresses
+recurring steady-state traces \emph{in-place} into compact summaries
+(frequency, mean FLOPs/volume, first timestamp, duration), preserving rare
+timing deviations while cutting trace storage by $>$100$\times$.
 
-\todo{Detail how SLOTH accounts for on-chip dataflow dependencies and physical
-interconnect topology to distinguish primary fail-slow root causes from
-secondary propagated slowdowns, accurately pinpointing the faulty unit.}
+\subsection{SL-Tracer: MCG Construction and FailRank}
+\label{sec:tracer}
 
-% ----------------------------------------------------------------------------
-\section{Evaluation Highlights}
+At inference completion, \emph{SL-Tracer} localizes faults within one inference
+pass. First, \emph{core-level scoring} groups volume-equivalent peer cores by
+stage and mapping to compare throughput (FLOPs/time) and assign initial scores
+$s_0(v)$. For unobservable NoC links, \emph{link-level scoring} maps multi-hop
+transfers along deterministic routes to $A x^T = T_{\text{comm}}$ over inverse
+bandwidths $\theta_i = 1/b_i$, solved via Expectation--Maximization (EM) and a
+Gamma model to obtain $l_0(u,v)$.
+
+Next, \emph{SL-Tracer} projects DAG dependencies onto physical NoC paths to
+build a \emph{Multi-level Communication Graph (MCG)}, normalizing outgoing
+traffic weights ($\sum_{v'} w(u,v') = 1$) to capture backpressure propagation
+and linking stages via virtual DRAM nodes. Finally, \emph{FailRank} iterates
+over the MCG to separate culprits from victims:
+\begin{align}
+  s^{(k+1)}(v) &= (1 - \lambda) s_0(v) + \lambda \sum_{(u,v)\in E} w(u,v)\, s^{(k)}(u), \\
+  l^{(k+1)}(u,v) &= \alpha w(u,v) + \beta s^{(k)}(u) + \gamma l^{(k)}(u,v),
+\end{align}
+with fixed weights ($\alpha{=}0.1, \beta{=}0.3, \gamma{=}0.6$) across all
+workloads, followed by level-wise softmax ranking.
+
+% ============================================================================
+\section{Key Evaluation Highlights}
 \label{sec:eval}
 
-\todo{Highlight the most compelling quantitative results from the original
-MICRO 2026 paper: experimental setup (accelerator architecture, fault models,
-DNN workloads), detection/localization accuracy, memory/area/performance
-overhead, and comparison against baselines.}
-
-% --- Example Compact Results Table (uncomment and fill with real metrics) ---
-% \begin{table}[t]
-%   \centering
-%   \caption{Summary of SLOTH Evaluation Results.}
-%   \label{tab:results}
-%   \small
-%   \begin{tabular}{@{}lcc@{}}
-%     \toprule
-%     \textbf{Metric} & \textbf{Baseline} & \textbf{SLOTH} \\
-%     \midrule
-%     Localization Accuracy (\%) & -- & -- \\
-%     On-Chip Memory Overhead (KB) & -- & -- \\
-%     Runtime Overhead (\%) & -- & -- \\
-%     \bottomrule
-%   \end{tabular}
-% \end{table}
+We evaluate \sloth{} on an event-driven cycle-level spatial simulator validated
+within $<$10\% of ISCA'24 DAM~\ccite{17}, augmented with calibrated Gaussian
+core-throughput and Gamma link-latency noise. We run seven workloads
+(DarkNet-19, GoogLeNet, VGG, ResNet-50~\ccite{22}; Binary Tree~\ccite{17};
+Early-Exit ResNet; Qwen2.5-0.5B on 8$\times$8 mesh) under wafer-map spatial
+defects~\ccite{18} and utilization-driven thermal hotspots~\ccite{1},
+\ccite{19} (core and link faults) against five tuned baselines: Z-Thres
+($3\sigma$), Mscope~\ccite{63}, IASO~\ccite{12}, Perseus~\ccite{8}, and
+ADR~\ccite{9}.
 
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{High Localization Accuracy:} \todo{Insert headline accuracy
-    numbers across single and concurrent fail-slow fault scenarios.}
-  \item \textbf{Ultra-Low Overhead:} \todo{Insert exact kilobyte memory
-    footprint, area/power overhead, and end-to-end runtime impact.}
-  \item \textbf{Generality Across Workloads:} \todo{Briefly note robustness
-    across diverse DNN models/operators and accelerator scales.}
+  \item \textbf{Accuracy \& Low FPR (Table~\ref{tab:acc}):} \sloth{} achieves
+    \textbf{69.68\%--86.69\%} accuracy and \textbf{5.00\%--26.24\%} FPR across
+    all workloads; no baseline exceeds 70\% on more than one workload.
+    Node-only baselines miss link faults and flag victims (Perseus drops to
+    13.02\% acc / 91.71\% FPR on ResNet-50).
+  \item \textbf{KB Storage \& $<$10\% Time:} \emph{SL-Recorder} cuts trace
+    storage by \textbf{115.9$\times$} on average ($>$100$\times$ comm traces,
+    e.g., 10\,MiB$\rightarrow$86\,KiB; 70\%--99\% compute) vs.\ 25\%--50\% for
+    IASO/Perseus/ADR, while Full Probe adds $<$10\% runtime ($<$7\% Comm).
+  \item \textbf{Mild-Slowdown Robustness:} Under subtle \textbf{2$\times$}
+    slowdowns on VGG, \sloth{} sustains \textbf{$>$81\%} accuracy and
+    \textbf{$<$7\%} FPR, whereas Perseus plunges from 82.20\% to 59.82\%.
+  \item \textbf{Scale \& Topology Generality:} From 4$\times$4 to
+    \textbf{16$\times$16} (256 cores), Full Probe stays $<$10\%, compression
+    stays $\sim$100$\times$, and accuracy never degrades. On DarkNet-19 across
+    \textbf{mesh, ring, torus, and dragonfly}, accuracy holds steady
+    (69\%--75\%, FPR 19\%--27\%).
 \end{itemize}

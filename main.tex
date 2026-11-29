@@ -1,6 +1,6 @@
 % ============================================================================
 % IEEE Micro Top Picks from the 2026 Computer Architecture Conferences
-% 3-Page Summary & Long-Term Impact Submission Template
+% 3-Page Summary & Long-Term Impact Submission
 %
 % Format requirements (per IEEE Micro Top Picks CfP):
 %   - Maximum 3 pages (including all figures, tables, and references)
@@ -11,84 +11,95 @@
 %     original conference paper, full conference name, and publication date.
 %   - Citations from the original paper may be referenced as [C1], [C2], ...
 %     without re-listing; only *new* references need to be listed in full.
-%
-% Note: We use official IEEEtran (10pt, conference) rather than MICRO 2026's
-% acmart (sigconf, 9pt), which violates the 10-point requirement.
-% If you prefer IEEE Computer Society sans-serif headings and wider margins,
-% you can switch to: \documentclass[10pt,compsoc,conference]{IEEEtran}
 % ============================================================================
 
 \documentclass[10pt,conference]{IEEEtran}
-\IEEEoverridecommandlockouts % Required to enable \thanks footnote in conference mode
+\IEEEoverridecommandlockouts % Enable \thanks footnotes in conference mode
 
 % --- Core Packages ---
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{iftex}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{stfloats}
 \usepackage{xcolor}
-\usepackage{balance}
 \usepackage[hidelinks]{hyperref}
+
+% Render Chinese author name identically to the MICRO 2026 camera-ready PDF
+% when CJKutf8 is available (e.g., Overleaf / TeX Live with texlive-lang-chinese).
+\ifPDFTeX
+  \IfFileExists{CJKutf8.sty}{%
+    \usepackage{CJKutf8}%
+    \newcommand{\authorzh}[1]{(\begin{CJK}{UTF8}{gbsn}#1\end{CJK})}%
+  }{%
+    \newcommand{\authorzh}[1]{}%
+  }%
+\else
+  \usepackage{fontspec}
+  \newfontfamily\cjkfont{Noto Sans CJK SC}
+  \newcommand{\authorzh}[1]{({\cjkfont #1})}%
+\fi
 
 \graphicspath{{figures/}}
 
 % --- Helper Macros ---
-% Reference a citation from the original conference paper as [C1], [C2], etc.
+\newcommand{\sloth}{\texttt{SLOTH}}
+% Cite references from the accompanying MICRO 2026 camera-ready paper as [C#]
 \newcommand{\ccite}[1]{[C#1]}
-% Convenient drafting reminder macro (remove or disable before submission)
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
 % Show page numbers (1--3) for convenient committee review
 \pagestyle{plain}
 
 % ============================================================================
-% Title, Authors, and Mandatory Original-Paper Footnote
+% Title, Authors, and Footnotes (matching MICRO 2026 camera-ready PDF)
 % ============================================================================
-\title{SLOTH: Lightweight Detection and Localization of\\
+\title{\sloth{}: Lightweight Detection and Localization of\\
 On-Chip Fail-Slow Failures for DNN Accelerators}
 
-% TODO: Verify author order, affiliations, and exact publication details below.
 \author{%
   \IEEEauthorblockN{%
-    Junchi Wu$^{\dagger}$,
-    Xinfei Wan$^{\dagger}$,
-    Zhuoran Li$^{\dagger}$,
-    Yuyang Jin$^{\ddagger}$,\\%
-    Guangyu Sun$^{\dagger}$,
-    Yun Liang$^{\dagger}$,
-    Diyu Zhou$^{\dagger}$, and
-    Youwei Zhuo$^{\dagger}$%
+    Junchi Wu, Xinfei Wan, Zhuoran Li, Guangyu Sun, Yun Liang, Diyu Zhou,
+    and Youwei Zhuo$^{*}$\authorzh{卓有为}%
   }%
   \IEEEauthorblockA{%
-    $^{\dagger}$Peking University \qquad
-    $^{\ddagger}$Tsinghua University%
+    Peking University, Beijing, China\\
+    \{jcwu25, 2300013096, 2200012710\}@stu.pku.edu.cn\\
+    \{gsun, ericlyun, diyu.zhou, youwei\}@pku.edu.cn%
   }%
+  \thanks{$^{*}$Corresponding author.}%
   \thanks{%
-    Original conference paper: ``SLOTH: Lightweight Detection and Localization
-    of On-Chip Fail-Slow Failures for DNN Accelerators,''
+    Original conference paper: ``\sloth{}: Lightweight Detection and
+    Localization of On-Chip Fail-Slow Failures for DNN Accelerators,''
     \emph{Proceedings of the 59th IEEE/ACM International Symposium on
     Microarchitecture (MICRO 2026)}, Athens, Greece, October~31--November~4,
-    2026. % TODO: Add page numbers / DOI if finalized.
+    2026.%
   }%
 }
 
 % ============================================================================
 \begin{document}
 \maketitle
-\thispagestyle{plain} % Keep page number on page 1
+\thispagestyle{plain}
 
 % --- Concise Abstract ---
 \begin{abstract}
-% Keep the abstract brief (3--5 sentences) so Pages 1--2 maximize space for
-% summarizing the core technical contributions and results of the paper.
-\todo{Write a crisp 3--5 sentence abstract summarizing the fail-slow problem in
-spatial DNN accelerators, SLOTH's key ideas (workload-aware instrumentation,
-on-the-fly trace compression, topology-aware root-cause ranking), and headline
-results.}
+Spatial DNN accelerators distribute operators across hundreds to thousands of
+Network-on-Chip (NoC)-interconnected cores, making them vulnerable to on-chip
+\emph{fail-slow failures}---components that compute correctly but at severely
+degraded speed. Prior distributed-system detectors fail on-chip due to
+kilobyte SRAM limits and lack of physical NoC topology modeling. We present
+\sloth{}, a zero-hardware-modification framework combining compile-time
+workload-aware instrumentation (\emph{SL-Compiler}), two-stage online trace
+sketching (\emph{SL-Recorder}), and topology-fused causal ranking
+(\emph{SL-Tracer} with \emph{FailRank}). Across seven workloads, \sloth{}
+compresses traces by \textbf{115.9$\times$} into kilobyte SRAM, keeps runtime
+overhead below \textbf{10\%}, and achieves \textbf{69.68\%--86.69\%}
+localization accuracy.
 \end{abstract}
 
 % ============================================================================
@@ -97,15 +108,14 @@ results.}
 \input{sections/summary}
 
 % ============================================================================
-% PAGE 3: LONG-TERM IMPACT & REFERENCES (strictly starts on Page 3)
+% PAGE 3: LONG-TERM IMPACT (strictly starts at the top of Page 3)
 % ============================================================================
 \clearpage
 \input{sections/impact}
 
-% --- References (included within the 3-page limit) ---
-% Cite original conference paper references via \ccite{1} ([C1]) without
-% re-listing them here; only list *new* references below.
-\bibliographystyle{IEEEtran}
-\bibliography{references}
+% Uncomment below only if you cite *new* references beyond [C#] from the
+% accompanying MICRO 2026 paper (note: references count toward the 3-page limit).
+% \bibliographystyle{IEEEtran}
+% \bibliography{references}
 
 \end{document}
