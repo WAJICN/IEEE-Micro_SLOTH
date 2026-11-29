@@ -1,0 +1,68 @@
+% ============================================================================
+% Page 3: Long-Term Impact (strictly fits on Page 3 together with References)
+% Clearly articulate WHY and HOW this work will influence future researchers
+% and/or industry over the next 5--10+ years.
+% ============================================================================
+
+\section{Long-Term Impact}
+\label{sec:impact}
+
+\todo{Open with a strong thesis statement explaining why SLOTH addresses a
+foundational, enduring problem rather than a point optimization for a single
+accelerator generation. As AI hardware scales to larger spatial arrays,
+chiplets, and wafer-scale integration under aggressive voltage/frequency
+margins and silicon aging, \emph{on-chip fail-slow failures} are becoming a
+first-class architectural challenge.}
+
+\subsection{Impact on Future Architecture and Systems Research}
+\label{sec:impact_research}
+
+\todo{Articulate concrete ways SLOTH shapes future academic research:}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{New Problem Formulation for On-Chip RAS:} \todo{Explain how
+    SLOTH bridges the gap between traditional fail-stop hardware fault
+    tolerance and distributed-systems fail-slow diagnosis, establishing
+    on-chip performance-degradation localization as an active research area.}
+  \item \textbf{Hardware--Software Co-Designed Observability:} \todo{Discuss
+    how compiler/workload-aware lightweight telemetry under KB-level budgets
+    generalizes beyond DNN accelerators to emerging domain-specific, chiplet,
+    and wafer-scale architectures.}
+  \item \textbf{Closing the Loop to Autonomous Mitigation:} \todo{Describe
+    follow-on research enabled by fast, accurate root-cause localization—such
+    as dynamic remapping, fault-aware scheduling, and online DVFS/recovery.}
+\end{itemize}
+
+\subsection{Impact on Industry and Production AI Infrastructure}
+\label{sec:impact_industry}
+
+\todo{Articulate why industry (hyperscalers, AI accelerator architects, and
+datacenter operators) will adopt SLOTH's principles:}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Eliminating Silent Fleet Stragglers:} \todo{Connect on-chip
+    fail-slow events to costly synchronous distributed training stalls where
+    one degraded core or link slows down thousands of accelerators
+    \cite{example_new_ref}.}
+  \item \textbf{Deployability with Negligible Silicon Cost:} \todo{Emphasize
+    that kilobyte-scale memory overhead and workload-aware hooks make SLOTH
+    practical to integrate into next-generation commercial NPUs/TPUs/GPUs
+    without invasive datapath redesign.}
+  \item \textbf{Actionable Diagnostics Across the Silicon Lifecycle:}
+    \todo{Highlight value for post-silicon bring-up, fleet health monitoring,
+    aging-aware binning, and reduced mean-time-to-diagnosis (MTTD).}
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+% Optional: Hypothetical "Test of Time" Award Citation (10 years from now)
+% Several IEEE Micro Top Picks cycles explicitly request or welcome a short
+% hypothetical Test of Time citation on Page 3. Remove or keep based on the
+% active CfP wording.
+% ----------------------------------------------------------------------------
+\subsection{Prospective ``Test of Time'' Award Citation}
+\label{sec:tot}
+
+\begin{quote}\itshape
+\todo{``For pioneering lightweight, hardware-aware on-chip fail-slow detection
+and localization for spatial AI accelerators, establishing foundational
+principles for fine-grained silicon observability and resilient large-scale
+machine learning infrastructure.''}
+\end{quote}

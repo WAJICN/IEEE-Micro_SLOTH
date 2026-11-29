@@ -1,0 +1,96 @@
+% ============================================================================
+% Pages 1--2: Summary of the Original Conference Paper
+% Aim to fill Pages 1--2 cleanly without spilling onto Page 3.
+% ============================================================================
+
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+\todo{Introduce the problem context: large-scale AI training and inference rely
+increasingly on spatial DNN accelerators, where \emph{fail-slow} failures
+(hardware components operating correctly but at degraded performance) cause
+severe straggler effects and cluster-wide efficiency loss.}
+
+\todo{Explain why existing distributed-system fail-slow detectors (e.g.,
+\ccite{1}, \ccite{2}) cannot be directly applied inside spatial DNN
+accelerators: strict on-chip SRAM/memory budgets (kilobytes rather than
+gigabytes), fine-grained operator execution, and tightly coupled on-chip
+interconnect topologies that rapidly propagate slowdowns across neighboring
+processing elements.}
+
+\todo{Summarize the high-level goal and main contributions of SLOTH in 2--3
+focused bullets or a tight summary paragraph.}
+
+% ----------------------------------------------------------------------------
+\section{SLOTH Architecture and Key Techniques}
+\label{sec:design}
+
+\todo{Give an overview of SLOTH's hardware-aware detection and localization
+pipeline. Consider placing a single high-impact overview figure here (either
+single-column \texttt{figure} or two-column \texttt{figure*} at the top of
+Page 2).}
+
+% --- Example Figure (uncomment and replace with your actual PDF/PNG) ---
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=\columnwidth]{sloth_overview.pdf}
+%   \caption{Overview of SLOTH's lightweight on-chip fail-slow detection and
+%   localization pipeline.}
+%   \label{fig:overview}
+% \end{figure}
+
+\subsection{Workload-Aware Instrumentation}
+\label{sec:instrumentation}
+
+\todo{Describe how SLOTH leverages static/compile-time knowledge of DNN
+operator schedules to instrument only informative execution boundaries,
+minimizing runtime and area overhead while preserving detection sensitivity.}
+
+\subsection{On-the-Fly Trace Compression}
+\label{sec:compression}
+
+\todo{Explain how SLOTH compresses execution traces on the fly so monitoring
+metadata fits within kilobytes of on-chip memory without perturbing compute
+or memory bandwidth.}
+
+\subsection{Topology-Aware Root-Cause Ranking}
+\label{sec:ranking}
+
+\todo{Detail how SLOTH accounts for on-chip dataflow dependencies and physical
+interconnect topology to distinguish primary fail-slow root causes from
+secondary propagated slowdowns, accurately pinpointing the faulty unit.}
+
+% ----------------------------------------------------------------------------
+\section{Evaluation Highlights}
+\label{sec:eval}
+
+\todo{Highlight the most compelling quantitative results from the original
+MICRO 2026 paper: experimental setup (accelerator architecture, fault models,
+DNN workloads), detection/localization accuracy, memory/area/performance
+overhead, and comparison against baselines.}
+
+% --- Example Compact Results Table (uncomment and fill with real metrics) ---
+% \begin{table}[t]
+%   \centering
+%   \caption{Summary of SLOTH Evaluation Results.}
+%   \label{tab:results}
+%   \small
+%   \begin{tabular}{@{}lcc@{}}
+%     \toprule
+%     \textbf{Metric} & \textbf{Baseline} & \textbf{SLOTH} \\
+%     \midrule
+%     Localization Accuracy (\%) & -- & -- \\
+%     On-Chip Memory Overhead (KB) & -- & -- \\
+%     Runtime Overhead (\%) & -- & -- \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{High Localization Accuracy:} \todo{Insert headline accuracy
+    numbers across single and concurrent fail-slow fault scenarios.}
+  \item \textbf{Ultra-Low Overhead:} \todo{Insert exact kilobyte memory
+    footprint, area/power overhead, and end-to-end runtime impact.}
+  \item \textbf{Generality Across Workloads:} \todo{Briefly note robustness
+    across diverse DNN models/operators and accelerator scales.}
+\end{itemize}

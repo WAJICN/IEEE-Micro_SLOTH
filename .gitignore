@@ -1,0 +1,34 @@
+# LaTeX auxiliary and build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.ps
+*.run.xml
+*.snm
+*.spl
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+
+# Compiled output (uncomment below if you prefer not to track PDFs in git)
+main.pdf
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
