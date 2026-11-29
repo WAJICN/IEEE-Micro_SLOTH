@@ -29,8 +29,7 @@ separate communities: \emph{computer architecture reliability} and
 \subsection{Shaping Future Computer Architecture Research}
 \label{sec:impact_research}
 
-We expect \sloth{} to catalyze sustained research along two foundational
-directions:
+We expect \sloth{} to catalyze three research directions:
 
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Establishing Intra-Chip Fail-Slow Resilience as a Core
@@ -38,25 +37,30 @@ directions:
     fail-stop faults and silent data corruption (ECC, redundant execution,
     mSWAT~\ccite{35}), whereas fail-slow diagnosis evolved almost exclusively
     at cluster and storage scale~\ccite{1}, \ccite{8}, \ccite{9}, \ccite{12}.
-    \sloth{} bridges this divide by formally characterizing the on-chip
-    observability gap, establishing a realistic benchmark methodology grounded
-    in production wafer-defect maps~\ccite{18} and utilization-driven thermal
+    \sloth{} bridges this divide by characterizing the on-chip observability
+    gap, establishing a realistic evaluation methodology grounded in production
+    wafer-defect maps~\ccite{18} and utilization-driven thermal
     hotspots~\ccite{19} under stochastic silicon variability, and releasing a
     reproducible open-source simulator, fault dataset, and baseline suite
-    (\texttt{DOI:~10.5281/zenodo.21551512}). This artifact provides a common
-    foundation for architects to systematically design and evaluate next-generation
-    on-chip performance-fault detectors.
+    (\texttt{DOI:10.5281/zenodo.21551512}). This artifact provides a common
+    foundation for architects to systematically design and evaluate
+    next-generation on-chip performance-fault detectors.
 
   \item \textbf{Closing the Loop from Localization to Graceful Mitigation:}
     Fine-grained core- and link-level localization is the missing prerequisite
     for \emph{performance-graceful} spatial accelerators. Pinpointing the exact
-    degraded PE or NoC link unlocks a rich wave of compiler--architecture
-    co-design: dynamic remapping engines that steer critical-path operators
-    away from aging cores (extending static defect-recovery ideas such as
-    Si-Kintsugi~\ccite{52} to runtime fail-slows), adaptive NoC routing around
-    sluggish links without draining the chip, and closed-loop aging- and
-    thermal-aware scheduling that transparently hides silicon degradation
-    across training and inference batches.
+    degraded PE or NoC link unlocks compiler--architecture co-design: dynamic
+    remapping that steers critical-path operators away from aging cores
+    (extending static defect recovery like Si-Kintsugi~\ccite{52} to runtime
+    fail-slows), adaptive NoC routing around sluggish links without draining
+    the chip, and closed-loop aging- and thermal-aware scheduling across
+    batches.
+
+  \item \textbf{Guiding Lightweight Hardware Telemetry Co-Design:} Beyond
+    compile-time probing, \sloth{}'s design-space exploration reveals portable
+    Pareto trade-offs across scales, motivating minimal hardware hooks (e.g.,
+    programmable sketch buffers or boundary counters) to push monitoring
+    overhead toward near-zero.
 \end{itemize}
 
 \subsection{Impact on Industry and Production AI Infrastructure}
@@ -66,15 +70,16 @@ For hyperscalers, cloud AI providers, and accelerator vendors, \sloth{} offers
 both near-term deployability and long-term datacenter TCO benefits:
 
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Containing Fleet-Wide Stragglers at the Source:} In synchronous
-    distributed training and latency-critical disaggregated LLM serving, a
-    single sluggish on-chip core or NoC link silently amplifies into a
-    node-level straggler that stalls thousands of peer accelerators~\ccite{4}--\ccite{6},
-    \ccite{36}. By bounding localization latency to a single inference pass
-    within kilobyte SRAM budgets and $<$10\% runtime overhead (and without
-    requiring invasive datapath redesign), \sloth{} demonstrates a practical
-    path for commercial NPUs, TPUs, and spatial AI chips to expose micro-level
-    slowdowns before they cascade into fleet-wide efficiency loss.
+  \item \textbf{Containing Fleet-Wide Stragglers and Protecting Serving SLOs:}
+    In synchronous distributed training and latency-critical disaggregated LLM
+    serving---where frequent global synchronizations magnify subtle on-chip
+    slowdowns into end-to-end tail-latency spikes---a single sluggish core or
+    NoC link can stall thousands of peer accelerators~\ccite{4}--\ccite{6},
+    \ccite{36}. Bounding localization latency to one inference pass within
+    kilobyte SRAM and $<$10\% runtime overhead (without invasive datapath
+    redesign), \sloth{} demonstrates a practical path for commercial NPUs,
+    TPUs, and spatial AI chips to expose micro-level slowdowns early and feed
+    actionable diagnostics up to cluster orchestrators.
 
   \item \textbf{Accelerating Post-Silicon Bring-Up and Extending Fleet
     Longevity:} Pinpointing degraded individual cores or links lowers
@@ -91,14 +96,13 @@ both near-term deployability and long-term datacenter TCO benefits:
 \subsection{Modular Extensibility and Open Architectural Frontiers}
 \label{sec:impact_ext}
 
-Beyond 2D-mesh DNN accelerators, \sloth{}'s clean modular separation provides
-a reusable blueprint for broader spatial and many-core systems. Porting
-\sloth{} to new platforms---such as CGRAs, custom NPUs, or multi-chiplet
-systems---requires adapting only three well-defined interfaces: dataflow-IR
-parsing (\emph{SL-Compiler}), fixed-schema trace ingestion
-(\emph{SL-Recorder}), and physical interconnect topology specification
-(\emph{SL-Tracer}), leaving the core \emph{Fail-Slow Sketch} and
-\emph{FailRank} inference algorithms unchanged.
+Beyond 2D-mesh DNN accelerators, \sloth{}'s modular separation provides a
+reusable blueprint for broader spatial and many-core systems. Porting \sloth{}
+to new platforms---such as CGRAs, custom NPUs, or multi-chiplet
+systems---requires adapting only three interfaces: dataflow-IR parsing
+(\emph{SL-Compiler}), fixed-schema trace ingestion (\emph{SL-Recorder}), and
+physical topology specification (\emph{SL-Tracer}), leaving \emph{Fail-Slow
+Sketch} and \emph{FailRank} intact.
 
 Looking further ahead, \sloth{} opens concrete architectural frontiers as
 hardware scales to tens of thousands or millions of cores across multi-chiplet
@@ -111,7 +115,7 @@ speculative decoding, and sparse data-dependent control flows. Extending
 task-migration tracking defines an enduring, high-impact research agenda for
 resilient AI hardware.
 
-\vspace{0.4em}
+\vspace{0.35em}
 \noindent\footnotesize\textit{Note on References:} All citations denoted
 \ccite{\#} correspond directly to the reference numbering in the accompanying
 MICRO~2026 camera-ready paper; no additional external references are cited.
