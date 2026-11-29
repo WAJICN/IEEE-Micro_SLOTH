@@ -2,32 +2,32 @@
 % Pages 1--2: Summary of the Original MICRO 2026 Conference Paper
 % ============================================================================
 
-\section{Motivation and Core Challenges}
+\section{The Silent Performance Crisis of AI Silicon}
 \label{sec:intro}
 
-A \emph{fail-slow failure} occurs when a hardware component remains
-functionally correct yet operates at drastically reduced speed~\ccite{1}.
-Unlike fail-stop crashes~\ccite{2}, \ccite{3}, fail-slow faults silently erode
-throughput: in large GPU clusters, over 40\% of training jobs suffer
-stragglers, wasting $>$10\% of GPU-hours and delaying completion by 35\% on
-average~\ccite{4}, \ccite{5}, while degraded nodes cut large-job completion
-rates by 30\%~\ccite{6}. Crucially, as AI demands push spatial DNN accelerators
-to rapidly scale in core count and density---from hundreds of NoC-connected
-cores toward multi-chiplet and wafer-scale fabrics~\ccite{13}--\ccite{16},
-\ccite{20}--\ccite{24}---on-chip fail-slow failures are growing steadily more
-frequent and severe. Under sustained utilization and tighter thermal/voltage
+Modern AI hardware faces a silent reliability crisis. While forty years of
+architectural fault tolerance targeted \emph{fail-stop} crashes and data
+corruption~\ccite{2}, \ccite{3}, the costliest faults in today's AI fleets are
+\emph{fail-slow failures}---components passing every functional check while
+running at severely reduced speed~\ccite{1}. In production GPU clusters, over
+40\% of training jobs suffer stragglers, wasting $>$10\% of GPU-hours and
+delaying completion by 35\%~\ccite{4}, \ccite{5}, while degraded nodes cut
+large-job completion rates by 30\%~\ccite{6}. Meanwhile, AI scaling pushes
+spatial DNN accelerators from hundreds of NoC-connected cores toward
+multi-chiplet and wafer-scale fabrics~\ccite{13}--\ccite{16},
+\ccite{20}--\ccite{24}. Under sustained utilization and tight thermal/voltage
 margins, localized aging (NBTI adding 10\%--40\% delay~\ccite{40}), thermal
-hotspots (24\%--52\% throttling~\ccite{43}), and NoC voltage droops turn
-individual cores or links into chip-wide bottlenecks.
+hotspots (24\%--52\% throttling~\ccite{43}), and NoC voltage droops make
+on-chip fail-slow faults increasingly frequent and severe.
 
-Prior fail-slow detectors from cloud systems~\ccite{7}--\ccite{12} operate only
-at node or server granularity; discarding an entire many-core chip upon any
-slowdown is economically unviable. Worse, tightly coupled spatial dataflow
-creates an \emph{observability gap}: pipeline queues absorb initial delays,
-hiding transient root causes from external monitors until backpressure cascades
-chip-wide. Localizing faults to \emph{individual cores and NoC links} unlocks
-surgical mitigation (operator remapping or adaptive rerouting), but faces two
-fundamental barriers:
+Yet the field still treats an entire many-core chip as an indivisible failure
+unit. Distributed detectors~\ccite{7}--\ccite{12} stop at server granularity;
+discarding a multi-thousand-dollar chip when one core or link slows is
+architecturally and economically broken. Tightly coupled spatial dataflows also
+create an \emph{on-chip observability blind spot}: pipeline queues absorb early
+delays, hiding transient culprits until backpressure cascades chip-wide.
+Localizing faults to \emph{individual cores and NoC links} unlocks targeted
+mitigation (remapping or rerouting), but faces two barriers:
 \begin{enumerate}[leftmargin=*,nosep]
   \item \textbf{Kilobyte SRAM limits:} Cloud detectors (e.g., Sieve~\ccite{7}
     and Perseus~\ccite{8}) assume MB--GB logs, whereas a minimal 1\,s
@@ -141,32 +141,31 @@ workloads, followed by level-wise softmax ranking.
 \section{Key Evaluation Highlights}
 \label{sec:eval}
 
-We evaluate \sloth{} on an event-driven cycle-level spatial simulator validated
-within $<$10\% of ISCA'24 DAM~\ccite{17}, augmented with calibrated Gaussian
-core-throughput and Gamma link-latency noise. We run seven workloads
-(DarkNet-19, GoogLeNet, VGG, ResNet-50~\ccite{22}; Binary Tree~\ccite{17};
-Early-Exit ResNet; Qwen2.5-0.5B on 8$\times$8 mesh) under wafer-map spatial
-defects~\ccite{18} and utilization-driven thermal hotspots~\ccite{1},
-\ccite{19} (core and link faults) against five tuned baselines: Z-Thres
-($3\sigma$), Mscope~\ccite{63}, IASO~\ccite{12}, Perseus~\ccite{8}, and
-ADR~\ccite{9}.
+We evaluate \sloth{} on a cycle-level spatial simulator validated within
+$<$10\% of ISCA'24 DAM~\ccite{17}, with calibrated Gaussian core and Gamma link
+variability. We test seven workloads (DarkNet-19, GoogLeNet, VGG,
+ResNet-50~\ccite{22}; Binary Tree~\ccite{17}; Early-Exit ResNet; Qwen2.5-0.5B
+on 8$\times$8 mesh) under wafer-map spatial defects~\ccite{18} and thermal
+hotspots~\ccite{1}, \ccite{19} (core and link faults) against five tuned
+baselines.
 
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Accuracy \& Low FPR (Table~\ref{tab:acc}):} \sloth{} achieves
-    \textbf{69.68\%--86.69\%} accuracy and \textbf{5.00\%--26.24\%} FPR across
-    all workloads; no baseline exceeds 70\% on more than one workload.
-    Node-only baselines miss link faults and flag victims (Perseus drops to
-    13.02\% acc / 91.71\% FPR on ResNet-50).
+  \item \textbf{Prior Detectors Fail On-Chip (Table~\ref{tab:acc}):} Top-venue
+    distributed detectors (FAST'23 Perseus~\ccite{8}, NSDI'25 ADR~\ccite{9},
+    ATC'19 IASO~\ccite{12}, Mscope~\ccite{63}) and 3$\sigma$ Z-Thres break down
+    across the board: none reaches 70\% accuracy on more than one workload, as
+    node-only methods miss link faults and flag victims (Perseus collapses to
+    13.02\% acc / 91.71\% FPR on ResNet-50), whereas \sloth{} achieves
+    \textbf{69.68\%--86.69\%} accuracy and \textbf{5.00\%--26.24\%} FPR.
   \item \textbf{KB Storage \& $<$10\% Time:} \emph{SL-Recorder} cuts trace
     storage by \textbf{115.9$\times$} on average ($>$100$\times$ comm, e.g.,
     10\,MiB$\rightarrow$86\,KiB; 70\%--99\% compute) vs.\ 25\%--50\% for
-    IASO/Perseus/ADR; Full Probe adds $<$10\% runtime ($<$7\% Comm).
+    IASO/Perseus/ADR; Full Probe is $<$10\% ($<$7\% Comm).
   \item \textbf{Mild-Slowdown Robustness:} Under subtle \textbf{2$\times$}
-    slowdowns on VGG, \sloth{} sustains \textbf{$>$81\%} accuracy and
-    \textbf{$<$7\%} FPR, whereas Perseus plunges from 82.20\% to 59.82\%.
+    slowdowns on VGG, Perseus plunges 22\,pp (82.20\%$\rightarrow$59.82\%),
+    while \sloth{} sustains \textbf{$>$81\%} accuracy and \textbf{$<$7\%} FPR.
   \item \textbf{Scale \& Topology Generality:} From 4$\times$4 to
-    \textbf{16$\times$16} (256 cores), Full Probe stays $<$10\%, compression
-    stays $\sim$100$\times$, and accuracy never degrades. On DarkNet-19 across
-    \textbf{mesh, ring, torus, and dragonfly}, accuracy holds steady
-    (69\%--75\%, FPR 19\%--27\%).
+    \textbf{16$\times$16} (256 cores), Full Probe stays $<$10\% and compression
+    $\sim$100$\times$ with stable accuracy; across \textbf{mesh, ring, torus,
+    and dragonfly} on DarkNet-19, accuracy stays 69\%--75\% (FPR 19\%--27\%).
 \end{itemize}

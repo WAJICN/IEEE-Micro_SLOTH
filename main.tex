@@ -88,18 +88,19 @@ On-Chip Fail-Slow Failures for DNN Accelerators}
 
 % --- Concise Abstract ---
 \begin{abstract}
-Spatial DNN accelerators distribute operators across hundreds to thousands of
-Network-on-Chip (NoC)-interconnected cores, making them increasingly vulnerable
-to on-chip \emph{fail-slow failures}---components that compute correctly but at
-severely degraded speed. Prior distributed-system detectors fail on-chip due to
-kilobyte SRAM limits and lack of physical NoC topology modeling. We present
-\sloth{}, a lightweight, hardware-aware framework combining compile-time
-workload-aware instrumentation (\emph{SL-Compiler}), two-stage online trace
-sketching (\emph{SL-Recorder}), and topology-fused causal ranking
-(\emph{SL-Tracer} with \emph{FailRank}). Across seven workloads, \sloth{}
-compresses traces by \textbf{115.9$\times$} into kilobyte SRAM, keeps runtime
-overhead below \textbf{10\%}, and achieves \textbf{69.68\%--86.69\%}
-localization accuracy.
+As AI scaling drives spatial DNN accelerators toward hundreds of cores,
+multi-chiplet packages, and wafer-scale fabrics, \emph{on-chip fail-slow
+failures}---components that compute correctly yet run at severely degraded
+speed---are becoming an unavoidable architectural bottleneck. Existing cloud
+detectors fail inside the chip due to kilobyte SRAM limits and blindness to
+physical Network-on-Chip (NoC) topology. We present \sloth{}, the first
+lightweight, hardware-aware framework for on-chip fail-slow localization,
+combining compile-time instrumentation (\emph{SL-Compiler}), two-stage online
+trace compression (\emph{SL-Recorder}), and topology-aware causal ranking
+(\emph{SL-Tracer} with \emph{FailRank}). Across seven workloads, \sloth{} cuts
+trace storage by \textbf{115.9$\times$} into KB-scale SRAM, keeps runtime
+overhead $<$10\%, and achieves \textbf{69.68\%--86.69\%} accuracy where prior
+top-venue detectors break down.
 \end{abstract}
 
 % ============================================================================

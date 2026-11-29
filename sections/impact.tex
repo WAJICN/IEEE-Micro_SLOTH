@@ -5,117 +5,115 @@
 \section{Long-Term Impact}
 \label{sec:impact}
 
-As introduced in Section~\ref{sec:intro}, computer architecture is undergoing a
-structural shift driven by AI scaling: as monolithic die scaling slows,
-industry and academia are converging on \emph{massive spatial, 2.5D/3D
-chiplet-based, and wafer-scale accelerators} packing hundreds to hundreds of
-thousands of NoC-connected cores per package (e.g., Cerebras WSE~\ccite{21},
+Computer architecture is crossing a structural inflection point. As monolithic
+die scaling slows, AI hardware is converging on \emph{mega-scale spatial,
+2.5D/3D chiplet, and wafer-scale systems} integrating hundreds to hundreds of
+thousands of NoC-connected cores per package (Cerebras WSE~\ccite{21},
 Gemini~\ccite{22}, SambaNova SN40L~\ccite{23}, and emerging UCIe chiplet
-fabrics). Simultaneously, near-100\% sustained AI utilization, aggressive
-voltage/frequency margins, 3D stacking, and advanced process nodes amplify
-localized transistor aging (NBTI)~\ccite{40}, thermal hotspots~\ccite{43}, and
-interconnect voltage droops. Under these converging trends, \emph{on-chip
-fail-slow failures are becoming increasingly frequent, harder to hide, and far
-more costly}: discarding an entire multi-thousand-dollar chip or wafer whenever
-one core or link degrades is no longer economically viable.
+fabrics). Inside such systems, a single chip now rivals the structural
+complexity of a cluster rack a decade ago---yet operates under near-100\% AI
+utilization, 3D thermal coupling, aggressive voltage margins, and advanced-node
+aging~\ccite{40}, \ccite{43}. Under these irreversible trends, the decades-old
+assumption that \emph{a chip is an indivisible failure unit}---and that
+functional correctness guarantees healthy execution---is breaking down.
+On-chip fail-slow failures are becoming the new normal, while discarding entire
+multi-thousand-dollar chips for one degraded core or link is unsustainable.
 
-\sloth{} is the first framework to address fail-slow detection and root-cause
-localization at the intra-chip granularity. Its lasting significance lies not
-in a point detector tuned to one architecture, but in establishing a
-lightweight, hardware-topology-aware methodology that bridges two historically
-separate communities: \emph{computer architecture reliability} and
-\emph{distributed systems observability}.
+\sloth{} is the first work to break the \emph{on-chip observability blind
+spot}, bringing fail-slow root-cause diagnosis from distributed clusters down
+into microarchitectural cores and NoC links. Rather than an incremental
+detector for one accelerator, \sloth{} lays the architectural foundation for
+\textbf{self-diagnosing, performance-graceful AI silicon}.
 
-\subsection{Shaping Future Computer Architecture Research}
+\subsection{The Missing Pillar of Computer Architecture Reliability}
 \label{sec:impact_research}
 
-We expect \sloth{} to catalyze three research directions:
+For forty years, hardware reliability research centered almost exclusively on
+fail-stop faults and silent data corruption (ECC, redundant execution,
+mSWAT~\ccite{35}), while fail-slow diagnosis matured solely at cloud and
+storage scale~\ccite{1}, \ccite{8}, \ccite{9}, \ccite{12}. \sloth{} bridges
+these two communities and catalyzes three lasting shifts in architecture
+research:
 
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Establishing Intra-Chip Fail-Slow Resilience as a Core
-    Subfield:} Decades of architecture reliability work focused primarily on
-    fail-stop faults and silent data corruption (ECC, redundant execution,
-    mSWAT~\ccite{35}), whereas fail-slow diagnosis evolved almost exclusively
-    at cluster and storage scale~\ccite{1}, \ccite{8}, \ccite{9}, \ccite{12}.
-    \sloth{} bridges this divide by characterizing the on-chip observability
-    gap, establishing a realistic evaluation methodology grounded in production
-    wafer-defect maps~\ccite{18} and utilization-driven thermal
-    hotspots~\ccite{19} under stochastic silicon variability, and releasing a
-    reproducible open-source simulator, fault dataset, and baseline suite
-    (\texttt{DOI:10.5281/zenodo.21551512}). This artifact provides a common
-    foundation for architects to systematically design and evaluate
-    next-generation on-chip performance-fault detectors.
+  \item \textbf{Establishing On-Chip Fail-Slow Diagnosis as a First-Class
+    Subfield:} Much as RAMP~\ccite{19} opened architectural thermal/aging
+    reliability modeling and Gunawi et al.~\ccite{1} catalyzed cloud fail-slow
+    research, \sloth{} defines the on-chip fail-slow localization problem,
+    establishes a realistic evaluation methodology grounded in wafer-defect
+    maps~\ccite{18} and thermal hotspots~\ccite{19}, and releases an
+    open-source simulator, fault suite, and baselines
+    (\texttt{DOI:10.5281/zenodo.21551512}) as a shared community foundation.
 
-  \item \textbf{Closing the Loop from Localization to Graceful Mitigation:}
-    Fine-grained core- and link-level localization is the missing prerequisite
-    for \emph{performance-graceful} spatial accelerators. Pinpointing the exact
-    degraded PE or NoC link unlocks compiler--architecture co-design: dynamic
-    remapping that steers critical-path operators away from aging cores
-    (extending static defect recovery like Si-Kintsugi~\ccite{52} to runtime
-    fail-slows), adaptive NoC routing around sluggish links without draining
-    the chip, and closed-loop aging- and thermal-aware scheduling across
-    batches.
+  \item \textbf{Unlocking the First Mile of Self-Healing Silicon:} The barrier
+    to runtime graceful degradation has never been \emph{how to route around} a
+    slow unit---defect-aware mappers (e.g., Si-Kintsugi~\ccite{52}) and
+    adaptive NoC routers already exist---but \emph{not knowing which core or
+    link slowed down}. By closing the \emph{Detect $\rightarrow$ Localize} gap
+    within a single inference pass, \sloth{} unlocks an entire generation of
+    closed-loop resilient compilers, aging-aware schedulers, and self-healing
+    NoCs that transparently isolate degraded units without taking chips
+    offline.
 
-  \item \textbf{Guiding Lightweight Hardware Telemetry Co-Design:} Beyond
-    compile-time probing, \sloth{}'s design-space exploration reveals portable
-    Pareto trade-offs across scales, motivating minimal hardware hooks (e.g.,
-    programmable sketch buffers or boundary counters) to push monitoring
-    overhead toward near-zero.
+  \item \textbf{Driving Native Microarchitectural Telemetry:} \sloth{}'s
+    portable accuracy--overhead Pareto trade-offs across scales motivate
+    minimal hardware hooks (e.g., lightweight sketch buffers or boundary
+    counters) that can push monitoring overhead from $<$10\% toward $<$1\%.
 \end{itemize}
 
-\subsection{Impact on Industry and Production AI Infrastructure}
+\subsection{Reshaping Industrial AI Chips and Full-Stack RAS}
 \label{sec:impact_industry}
 
-For hyperscalers, cloud AI providers, and accelerator vendors, \sloth{} offers
-both near-term deployability and long-term datacenter TCO benefits:
+For hyperscalers and AI silicon vendors, \sloth{} addresses an urgent
+multi-billion-dollar operational blind spot and charts a clear adoption path:
 
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Containing Fleet-Wide Stragglers and Protecting Serving SLOs:}
-    In synchronous distributed training and latency-critical disaggregated LLM
-    serving---where frequent global synchronizations magnify subtle on-chip
-    slowdowns into end-to-end tail-latency spikes---a single sluggish core or
-    NoC link can stall thousands of peer accelerators~\ccite{4}--\ccite{6},
-    \ccite{36}. Bounding localization latency to one inference pass within
-    kilobyte SRAM and $<$10\% runtime overhead (without invasive datapath
-    redesign), \sloth{} demonstrates a practical path for commercial NPUs,
-    TPUs, and spatial AI chips to expose micro-level slowdowns early and feed
-    actionable diagnostics up to cluster orchestrators.
+  \item \textbf{From Software Proof-of-Concept to Hardware Standard:} Just as
+    ECC and performance monitoring units (PMUs) evolved from optional add-ons
+    into mandatory primitives in every CPU and GPU, \sloth{} demonstrates that
+    KB-scale, topology-aware fail-slow diagnosis is practically viable
+    today---putting immediate pressure on next-generation NPU, TPU, and
+    chiplet architects to make \emph{on-chip performance observability} a
+    standard microarchitectural feature.
 
-  \item \textbf{Accelerating Post-Silicon Bring-Up and Extending Fleet
-    Longevity:} Pinpointing degraded individual cores or links lowers
-    operational cost across post-deployment stages. During post-silicon
-    bring-up and qualification, topology-aware causal ranking shortens
+  \item \textbf{Protecting Trillion-Parameter Fleets and Serving SLOs:} In
+    synchronous training and disaggregated LLM serving, frequent global
+    synchronizations amplify a single sluggish on-chip core or NoC link into
+    cluster-wide stragglers and tail-latency SLO violations~\ccite{4}--\ccite{6},
+    \ccite{36}. Exposing micro-level culprits within one inference pass allows
+    commercial accelerators to feed fine-grained diagnostics up to cluster
+    orchestrators, unifying full-stack RAS from individual NoC links to
+    datacenter schedulers.
+
+  \item \textbf{Accelerating Bring-Up and Extending Fleet Longevity:} During
+    post-silicon bring-up, topology-aware causal ranking slashes
     mean-time-to-diagnosis (MTTD) for subtle timing, thermal-throttling, and
-    interconnect anomalies that pass functional verification. In production
-    fleets, fine-grained isolation replaces coarse board-swapping with live
-    workload steering around aging units---reducing unnecessary hardware
-    replacements and extending the productive service lifetime of expensive AI
-    accelerators.
+    NoC anomalies that pass functional checks. In deployed fleets, replacing
+    coarse board-swapping with live workload steering around aging units cuts
+    unnecessary replacements and extends the service lifetime of expensive AI
+    hardware.
 \end{itemize}
 
-\subsection{Modular Extensibility and Open Architectural Frontiers}
+\subsection{Positioned for Next-Generation Hardware and Frontier AI}
 \label{sec:impact_ext}
 
-Beyond 2D-mesh DNN accelerators, \sloth{}'s modular separation provides a
-reusable blueprint for broader spatial and many-core systems. Porting \sloth{}
-to new platforms---such as CGRAs, custom NPUs, or multi-chiplet
-systems---requires adapting only three interfaces: dataflow-IR parsing
-(\emph{SL-Compiler}), fixed-schema trace ingestion (\emph{SL-Recorder}), and
-physical topology specification (\emph{SL-Tracer}), leaving \emph{Fail-Slow
-Sketch} and \emph{FailRank} intact.
+Crucially, \sloth{} targets a problem that intensifies with every hardware
+generation. Its clean three-interface separation---dataflow IR
+(\emph{SL-Compiler}), fixed-schema traces (\emph{SL-Recorder}), and physical
+topology (\emph{SL-Tracer})---ports directly to CGRAs, custom NPUs, and
+multi-chiplet systems without altering \emph{Fail-Slow Sketch} or
+\emph{FailRank}. Looking ahead, as architectures scale to tens of thousands or
+millions of cores across hierarchical NoCs and lossy UCIe/die-to-die links, and
+as frontier models embrace dynamic Mixture-of-Experts (MoE) routing,
+speculative decoding, and sparse control flow---where our Early-Exit ResNet and
+Qwen2.5-0.5B results already establish initial feasibility---extending \sloth{}
+to hierarchical multi-die \emph{FailRank}, distributed cross-chiplet sketch
+coordination, and live task migration defines an enduring decade-long research
+agenda. Taken together, \sloth{} marks a decisive step from peak-FLOPS-only
+accelerator design toward resilient, self-diagnosing AI systems built to
+sustain efficiency at scale.
 
-Looking further ahead, \sloth{} opens concrete architectural frontiers as
-hardware scales to tens of thousands or millions of cores across multi-chiplet
-and wafer-scale packages. Emerging systems introduce hierarchical NoCs, lossy
-die-to-die interconnects, and pronounced communication non-uniformity, while
-frontier AI models increasingly adopt dynamic Mixture-of-Experts (MoE) routing,
-speculative decoding, and sparse data-dependent control flows. Extending
-\sloth{}'s compiler--sketch--graph paradigm to hierarchical multi-die
-\emph{FailRank}, distributed cross-chiplet sketch coordination, and live sparse
-task-migration tracking defines an enduring, high-impact research agenda for
-resilient AI hardware.
-
-\vspace{0.35em}
+\vspace{0.3em}
 \noindent\footnotesize\textit{Note on References:} All citations denoted
 \ccite{\#} correspond directly to the reference numbering in the accompanying
 MICRO~2026 camera-ready paper; no additional external references are cited.
