@@ -89,11 +89,11 @@ On-Chip Fail-Slow Failures for DNN Accelerators}
 % --- Concise Abstract ---
 \begin{abstract}
 Spatial DNN accelerators distribute operators across hundreds to thousands of
-Network-on-Chip (NoC)-interconnected cores, making them vulnerable to on-chip
-\emph{fail-slow failures}---components that compute correctly but at severely
-degraded speed. Prior distributed-system detectors fail on-chip due to
+Network-on-Chip (NoC)-interconnected cores, making them increasingly vulnerable
+to on-chip \emph{fail-slow failures}---components that compute correctly but at
+severely degraded speed. Prior distributed-system detectors fail on-chip due to
 kilobyte SRAM limits and lack of physical NoC topology modeling. We present
-\sloth{}, a zero-hardware-modification framework combining compile-time
+\sloth{}, a lightweight, hardware-aware framework combining compile-time
 workload-aware instrumentation (\emph{SL-Compiler}), two-stage online trace
 sketching (\emph{SL-Recorder}), and topology-fused causal ranking
 (\emph{SL-Tracer} with \emph{FailRank}). Across seven workloads, \sloth{}

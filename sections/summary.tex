@@ -10,12 +10,15 @@ functionally correct yet operates at drastically reduced speed~\ccite{1}.
 Unlike fail-stop crashes~\ccite{2}, \ccite{3}, fail-slow faults silently erode
 throughput: in large GPU clusters, over 40\% of training jobs suffer
 stragglers, wasting $>$10\% of GPU-hours and delaying completion by 35\% on
-average~\ccite{4}, \ccite{5}, while a small fraction of degraded nodes cuts
-large-job completion rates by 30\%~\ccite{6}. Inside spatial DNN accelerators
-packing hundreds to thousands of NoC-connected cores~\ccite{13}--\ccite{16},
-\ccite{20}--\ccite{24}, localized aging (NBTI increasing path delays by
-10\%--40\%~\ccite{40}), thermal hotspots (24\%--52\% throttling~\ccite{43}),
-and NoC voltage droops make component slowdowns statistically inevitable.
+average~\ccite{4}, \ccite{5}, while degraded nodes cut large-job completion
+rates by 30\%~\ccite{6}. Crucially, as AI demands push spatial DNN accelerators
+to rapidly scale in core count and density---from hundreds of NoC-connected
+cores toward multi-chiplet and wafer-scale fabrics~\ccite{13}--\ccite{16},
+\ccite{20}--\ccite{24}---on-chip fail-slow failures are growing steadily more
+frequent and severe. Under sustained utilization and tighter thermal/voltage
+margins, localized aging (NBTI adding 10\%--40\% delay~\ccite{40}), thermal
+hotspots (24\%--52\% throttling~\ccite{43}), and NoC voltage droops turn
+individual cores or links into chip-wide bottlenecks.
 
 Prior fail-slow detectors from cloud systems~\ccite{7}--\ccite{12} operate only
 at node or server granularity; discarding an entire many-core chip upon any
@@ -42,9 +45,9 @@ fundamental barriers:
 \label{sec:design}
 
 We introduce \sloth{} (\emph{Slowdown Localization via On-chip Tracing and
-Hierarchical graph analysis}), a software-defined, zero-hardware-modification
-framework combining compile-time probing, online trace sketching, and
-topology-aware causal ranking (Fig.~\ref{fig:workflow}).
+Hierarchical graph analysis}), a lightweight, hardware-aware framework
+combining compile-time probing, online trace sketching, and topology-aware
+causal ranking (Fig.~\ref{fig:workflow}).
 
 % Declared on Page 1 so Fig. 1 lands cleanly at Top of Page 2 and Table I at
 % Bottom of Page 2 (via stfloats), keeping the summary strictly within Pages 1--2.
@@ -93,8 +96,8 @@ boundaries (e.g., Conv2D to Pooling) without perturbing inner tensor pipelines.
 Probes record timestamps and core IDs alongside operator semantics (type,
 tensor shapes, FLOPs, transfer volume, src/dst cores) plus branch-ID markers
 for dynamic control flow (e.g., early-exit networks), while excluding
-DRAM-bound off-chip I/O ops during detection. Compile-time insertion requires
-zero hardware modifications and keeps runtime overhead below 10\%.
+DRAM-bound off-chip I/O ops during detection. Static boundary placement avoids
+inner-loop disruption and bounds runtime overhead below 10\%.
 
 \subsection{SL-Recorder: Two-Stage Online Trace Compression}
 \label{sec:recorder}
@@ -155,9 +158,9 @@ ADR~\ccite{9}.
     Node-only baselines miss link faults and flag victims (Perseus drops to
     13.02\% acc / 91.71\% FPR on ResNet-50).
   \item \textbf{KB Storage \& $<$10\% Time:} \emph{SL-Recorder} cuts trace
-    storage by \textbf{115.9$\times$} on average ($>$100$\times$ comm traces,
-    e.g., 10\,MiB$\rightarrow$86\,KiB; 70\%--99\% compute) vs.\ 25\%--50\% for
-    IASO/Perseus/ADR, while Full Probe adds $<$10\% runtime ($<$7\% Comm).
+    storage by \textbf{115.9$\times$} on average ($>$100$\times$ comm, e.g.,
+    10\,MiB$\rightarrow$86\,KiB; 70\%--99\% compute) vs.\ 25\%--50\% for
+    IASO/Perseus/ADR; Full Probe adds $<$10\% runtime ($<$7\% Comm).
   \item \textbf{Mild-Slowdown Robustness:} Under subtle \textbf{2$\times$}
     slowdowns on VGG, \sloth{} sustains \textbf{$>$81\%} accuracy and
     \textbf{$<$7\%} FPR, whereas Perseus plunges from 82.20\% to 59.82\%.
