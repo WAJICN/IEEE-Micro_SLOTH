@@ -52,13 +52,14 @@ research:
     link slowed down}. By closing the \emph{Detect $\rightarrow$ Localize} gap
     within a single inference pass, \sloth{} unlocks an entire generation of
     closed-loop resilient compilers, aging-aware schedulers, and self-healing
-    NoCs that transparently isolate degraded units without taking chips
-    offline.
+    NoCs that isolate degraded units online.
 
-  \item \textbf{Driving Native Microarchitectural Telemetry:} \sloth{}'s
-    portable accuracy--overhead Pareto trade-offs across scales motivate
-    minimal hardware hooks (e.g., lightweight sketch buffers or boundary
-    counters) that can push monitoring overhead from $<$10\% toward $<$1\%.
+  \item \textbf{Driving Native Microarchitectural Telemetry \& Co-Design:}
+    \sloth{}'s portable accuracy--overhead Pareto trade-offs across scales
+    motivate minimal hardware hooks (e.g., sketch buffers or boundary counters)
+    to push monitoring overhead from $<$10\% toward $<$1\%, while showing how
+    NoC topology, mapping regularity, and SRAM budgets shape diagnosability
+    alongside throughput.
 \end{itemize}
 
 \subsection{Reshaping Industrial AI Chips and Full-Stack RAS}
@@ -97,11 +98,12 @@ multi-billion-dollar operational blind spot and charts a clear adoption path:
 \subsection{Positioned for Next-Generation Hardware and Frontier AI}
 \label{sec:impact_ext}
 
-Crucially, \sloth{} targets a problem that intensifies with every hardware
+Crucially, \sloth{} targets a problem that intensifies every hardware
 generation. Its clean three-interface separation---dataflow IR
 (\emph{SL-Compiler}), fixed-schema traces (\emph{SL-Recorder}), and physical
-topology (\emph{SL-Tracer})---ports directly to CGRAs, custom NPUs, and
-multi-chiplet systems without altering \emph{Fail-Slow Sketch} or
+topology (\emph{SL-Tracer})---together with consistent accuracy across mesh,
+ring, torus, and dragonfly interconnects, ports directly to CGRAs, custom NPUs,
+and multi-chiplet fabrics without altering \emph{Fail-Slow Sketch} or
 \emph{FailRank}. Looking ahead, as architectures scale to tens of thousands or
 millions of cores across hierarchical NoCs and lossy UCIe/die-to-die links, and
 as frontier models embrace dynamic Mixture-of-Experts (MoE) routing,
@@ -109,9 +111,9 @@ speculative decoding, and sparse control flow---where our Early-Exit ResNet and
 Qwen2.5-0.5B results already establish initial feasibility---extending \sloth{}
 to hierarchical multi-die \emph{FailRank}, distributed cross-chiplet sketch
 coordination, and live task migration defines an enduring decade-long research
-agenda. Taken together, \sloth{} marks a decisive step from peak-FLOPS-only
-accelerator design toward resilient, self-diagnosing AI systems built to
-sustain efficiency at scale.
+agenda. Taken together, \sloth{} elevates on-chip diagnosability into a
+first-class architectural metric alongside power, performance, and area,
+marking a decisive step toward resilient, self-diagnosing AI systems at scale.
 
 \vspace{0.3em}
 \noindent\footnotesize\textit{Note on References:} All citations denoted
