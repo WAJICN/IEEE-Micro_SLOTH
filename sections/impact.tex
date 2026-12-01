@@ -8,33 +8,33 @@
 Computer architecture is at a structural turning point. As single-die scaling
 slows, AI hardware is moving rapidly toward \emph{large-scale spatial,
 2.5D/3D chiplet, and wafer-scale chips} packing hundreds to hundreds of
-thousands of NoC-connected cores in one package---from commercial systems such
-as Cerebras WSE~\ccite{21} and SambaNova SN40L~\ccite{23} to recent wafer-scale
-and custom multi-chiplet LLM designs including WaferLLM~\cite{he2025waferllm}
-(OSDI'25), WSC-LLM~\cite{xu2025wscllm} (ISCA'25), and
-Fengshui~\cite{jin2026fengshui} (MICRO'26). A single AI chip now rivals the
-complexity of an entire server rack a decade ago, yet runs under near-100\%
-utilization, 3D thermal coupling, tight voltage margins, and advanced-node
-aging~\ccite{40}, \ccite{43}. Under these irreversible trends, the long-held
-assumption that \emph{a chip is an indivisible failure unit}---and that correct
-outputs guarantee healthy execution---is breaking down. On-chip fail-slow
-faults are becoming routine, while discarding an entire multi-thousand-dollar
-chip over one slow core or link is unsustainable.
+thousands of NoC-connected cores in one package---from commercial 2.5D/3D and
+wafer-scale systems such as AMD MI300~\cite{smith2024mi300}, NVIDIA
+Blackwell~\cite{tirumala2024blackwell}, Cerebras WSE~\ccite{21}, and
+SambaNova SN40L~\ccite{23} to recent wafer-scale and custom chiplet LLM
+designs including WaferLLM~\cite{he2025waferllm} (OSDI'25),
+WSC-LLM~\cite{xu2025wscllm} (ISCA'25), and Fengshui~\cite{jin2026fengshui}
+(MICRO'26). A single AI chip now rivals the complexity of a server rack a
+decade ago, yet runs under near-100\% utilization, 3D thermal coupling, tight
+voltage margins, and advanced-node aging~\ccite{40}, \ccite{43}. Under these
+irreversible trends, the assumption that \emph{a chip is an indivisible failure
+unit}---and that correct outputs guarantee healthy execution---is breaking
+down: on-chip fail-slow faults are becoming routine, while discarding an entire
+multi-thousand-dollar chip over one slow core or link is unsustainable.
 
 \sloth{} is the first work to break this \emph{on-chip observability blind
-spot}, bringing fail-slow root-cause diagnosis from distributed clusters down
-to individual cores and NoC links. Rather than an incremental detector for one
+spot}, bringing fail-slow diagnosis from distributed clusters down to
+individual cores and NoC links. Rather than an incremental detector for one
 accelerator, \sloth{} lays the foundation for \textbf{self-diagnosing,
 performance-resilient AI chips}.
 
 \subsection{Impact on Computer Architecture Research}
 \label{sec:impact_research}
 
-For forty years, hardware reliability research focused almost exclusively on
-fail-stop crashes and data corruption (ECC, redundant execution,
-mSWAT~\ccite{35}), while fail-slow diagnosis matured solely in cloud and
-storage clusters~\ccite{1}, \ccite{8}, \ccite{9}, \ccite{12}. \sloth{} bridges
-these two communities and drives three lasting research shifts:
+For forty years, hardware reliability focused almost exclusively on fail-stop
+crashes and data corruption (ECC, redundancy, mSWAT~\ccite{35}), while
+fail-slow diagnosis matured solely in cloud clusters~\ccite{1}, \ccite{8},
+\ccite{9}, \ccite{12}. \sloth{} bridges both fields, driving three shifts:
 
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Opening a New Frontier in On-Chip Reliability:} Much as
@@ -89,15 +89,15 @@ costly operational blind spot and offers a clear path to deployment:
     as error-correcting memory (ECC) and hardware performance counters evolved
     from optional add-ons into standard features of every CPU and GPU, \sloth{}
     proves that kilobyte-scale, topology-aware slowdown diagnosis is practical
-    today---encouraging next-generation NPU, TPU, and chiplet
-    designers~\cite{jin2026fengshui} to build native slowdown observability
-    directly into AI silicon.
+    today---encouraging next-generation NPU, TPU, and 2.5D/3D chiplet
+    designers~\cite{smith2024mi300,tirumala2024blackwell,jin2026fengshui} to
+    build native slowdown observability into AI silicon.
 
   \item \textbf{Speeding Up Chip Debugging and Extending Hardware Lifespan:}
     During chip bring-up and testing, pinpointing slow cores and links directly
     shortens the time needed to diagnose subtle timing, thermal, and
     interconnect bugs that pass functional checks. In deployed datacenters,
     steering workloads around aging cores or links---rather than taking entire
-    accelerator boards offline---reduces costly hardware replacements and
-    extends the useful lifetime of AI infrastructure.
+    accelerator boards offline---cuts costly replacements and extends the
+    useful lifetime of AI infrastructure.
 \end{itemize}
